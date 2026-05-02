@@ -1,0 +1,2595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Viraj Liquid Habit Tracker</title>
+
+  <style>
+    :root {
+      --ink: rgba(248, 252, 255, 0.94);
+      --muted: rgba(239, 248, 255, 0.72);
+      --dark: #10213a;
+      --dark-soft: rgba(16, 33, 58, 0.72);
+      --line: rgba(255, 255, 255, 0.45);
+      --glass: rgba(255, 255, 255, 0.16);
+      --glass-strong: rgba(255, 255, 255, 0.32);
+      --green: #75f0a0;
+      --green-dark: #27b56c;
+      --red: #ff6f91;
+      --blue: #8fd8ff;
+      --violet: #cab6ff;
+      --shadow: rgba(8, 17, 36, 0.28);
+      --radius: 30px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(175, 225, 255, 0.95), transparent 28%),
+        radial-gradient(circle at 88% 14%, rgba(227, 190, 255, 0.9), transparent 26%),
+        radial-gradient(circle at 25% 90%, rgba(132, 247, 181, 0.65), transparent 30%),
+        linear-gradient(135deg, #101a3a 0%, #253e6d 48%, #725d94 100%);
+      overflow-x: hidden;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .svg-filters {
+      position: absolute;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+    }
+
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -5;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .bg-layer::before {
+      content: "";
+      position: absolute;
+      inset: -20%;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(255, 255, 255, 0.18), transparent 22%),
+        radial-gradient(circle at 85% 25%, rgba(110, 220, 255, 0.2), transparent 26%),
+        radial-gradient(circle at 50% 85%, rgba(200, 255, 220, 0.2), transparent 26%);
+      filter: blur(34px) saturate(130%);
+      animation: aurora 18s ease-in-out infinite alternate;
+    }
+
+    .blob {
+      position: absolute;
+      width: 36vw;
+      height: 36vw;
+      min-width: 260px;
+      min-height: 260px;
+      border-radius: 999px;
+      filter: blur(45px);
+      opacity: 0.65;
+      animation: blobMove 16s ease-in-out infinite alternate;
+    }
+
+    .blob.one {
+      left: -8%;
+      top: 15%;
+      background: rgba(105, 204, 255, 0.55);
+    }
+
+    .blob.two {
+      right: -10%;
+      top: 5%;
+      background: rgba(220, 178, 255, 0.55);
+      animation-delay: -4s;
+    }
+
+    .blob.three {
+      left: 28%;
+      bottom: -14%;
+      background: rgba(129, 255, 188, 0.38);
+      animation-delay: -8s;
+    }
+
+    @keyframes aurora {
+      from {
+        transform: rotate(0deg) scale(1);
+      }
+      to {
+        transform: rotate(8deg) scale(1.08);
+      }
+    }
+
+    @keyframes blobMove {
+      from {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      to {
+        transform: translate3d(38px, -28px, 0) scale(1.14);
+      }
+    }
+
+    .glass {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background:
+        radial-gradient(circle at 20% 8%, rgba(255, 255, 255, 0.72), transparent 22%),
+        radial-gradient(circle at 85% 92%, rgba(141, 217, 255, 0.22), transparent 32%),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.08));
+      backdrop-filter: blur(28px) saturate(180%) contrast(112%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%) contrast(112%);
+      box-shadow:
+        0 25px 70px var(--shadow),
+        inset 0 1px 1px rgba(255, 255, 255, 0.72),
+        inset 0 -24px 50px rgba(255, 255, 255, 0.08);
+    }
+
+    .glass::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(
+          120deg,
+          rgba(255, 255, 255, 0.55),
+          transparent 22%,
+          transparent 48%,
+          rgba(255, 255, 255, 0.15) 58%,
+          transparent 76%
+        );
+      opacity: 0.7;
+      mix-blend-mode: screen;
+    }
+
+    .glass::after {
+      content: "";
+      position: absolute;
+      inset: -30%;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.35), transparent 11%),
+        radial-gradient(circle at 65% 36%, rgba(144, 227, 255, 0.24), transparent 12%),
+        radial-gradient(circle at 45% 70%, rgba(255, 228, 245, 0.24), transparent 10%);
+      opacity: 0.52;
+      filter: url(#water-distortion);
+      transform: rotate(12deg);
+    }
+
+    .glass > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .glass.light {
+      color: var(--dark);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(255, 255, 255, 0.92), transparent 22%),
+        radial-gradient(circle at 90% 100%, rgba(161, 225, 255, 0.26), transparent 34%),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.68), rgba(255, 255, 255, 0.26));
+      box-shadow:
+        0 22px 62px rgba(12, 25, 48, 0.2),
+        inset 0 1px 1px rgba(255, 255, 255, 0.9),
+        inset 0 -25px 55px rgba(255, 255, 255, 0.14);
+    }
+
+    .liquid-text {
+      background: linear-gradient(180deg, #ffffff 0%, #dff7ff 45%, #ffffff 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow:
+        0 0 24px rgba(255, 255, 255, 0.22),
+        0 8px 28px rgba(35, 80, 140, 0.28);
+    }
+
+    .app {
+      width: min(1460px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 18px 0 54px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 14px;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 14px;
+      border-radius: 28px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 220px;
+    }
+
+    .brand-title {
+      line-height: 1.1;
+    }
+
+    .brand-title strong {
+      display: block;
+      letter-spacing: -0.02em;
+      font-size: 1.02rem;
+    }
+
+    .brand-title span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin-top: 3px;
+    }
+
+    .nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .nav-btn,
+    .glass-btn,
+    .mini-btn {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.16);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.5),
+        0 10px 24px rgba(10, 20, 40, 0.12);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      cursor: pointer;
+      transition:
+        transform 0.22s ease,
+        background 0.22s ease,
+        box-shadow 0.22s ease;
+    }
+
+    .nav-btn {
+      padding: 10px 13px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.9rem;
+    }
+
+    .nav-btn.active,
+    .nav-btn:hover,
+    .glass-btn:hover,
+    .mini-btn:hover {
+      transform: translateY(-2px) scale(1.02);
+      background: rgba(255, 255, 255, 0.28);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.74),
+        0 18px 34px rgba(10, 20, 40, 0.18);
+    }
+
+    .nav-btn:active,
+    .glass-btn:active,
+    .mini-btn:active,
+    .calendar-day:active,
+    .status-box:active {
+      transform: scale(0.94);
+    }
+
+    .glass-btn {
+      min-height: 44px;
+      padding: 11px 15px;
+      border-radius: 16px;
+      font-weight: 750;
+    }
+
+    .glass-btn.tiny {
+      min-height: 36px;
+      padding: 8px 11px;
+      font-size: 0.84rem;
+    }
+
+    .light .glass-btn {
+      color: var(--dark);
+      background: rgba(255, 255, 255, 0.42);
+      border-color: rgba(255, 255, 255, 0.65);
+    }
+
+    .mini-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      color: inherit;
+    }
+
+    .top-clock {
+      text-align: right;
+      min-width: 150px;
+    }
+
+    .top-clock strong {
+      display: block;
+      font-size: 1.2rem;
+      letter-spacing: -0.03em;
+    }
+
+    .top-clock span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.76rem;
+    }
+
+    .icon-bubble {
+      width: 44px;
+      height: 44px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.52);
+      background:
+        radial-gradient(circle at 25% 20%, rgba(255, 255, 255, 0.82), transparent 30%),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.12));
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.85),
+        inset 0 -12px 24px rgba(255, 255, 255, 0.08),
+        0 10px 26px rgba(11, 24, 48, 0.15);
+      backdrop-filter: blur(18px) saturate(190%);
+      -webkit-backdrop-filter: blur(18px) saturate(190%);
+      filter: url(#water-distortion);
+      transition: transform 0.25s ease;
+    }
+
+    .icon-bubble.small {
+      width: 34px;
+      height: 34px;
+      border-radius: 13px;
+      font-size: 0.98rem;
+    }
+
+    .icon-bubble.xs {
+      width: 24px;
+      height: 24px;
+      border-radius: 9px;
+      font-size: 0.75rem;
+    }
+
+    .icon-bubble:hover {
+      animation: jelly 0.55s ease;
+    }
+
+    @keyframes jelly {
+      0% { transform: scale(1, 1); }
+      30% { transform: scale(1.18, 0.84); }
+      45% { transform: scale(0.9, 1.13); }
+      65% { transform: scale(1.06, 0.96); }
+      100% { transform: scale(1, 1); }
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.95fr 1fr;
+      gap: 16px;
+      margin: 18px 0 16px;
+    }
+
+    .hero-card {
+      padding: 22px;
+      min-height: 220px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-weight: 800;
+    }
+
+    .big-time {
+      font-size: clamp(3.3rem, 7vw, 6.2rem);
+      letter-spacing: -0.08em;
+      line-height: 0.9;
+      margin: 8px 0 12px;
+    }
+
+    .big-date {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .weather-now {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: 10px 0 14px;
+    }
+
+    .weather-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 28px;
+      font-size: 2rem;
+    }
+
+    .weather-temp {
+      font-size: clamp(2.4rem, 5vw, 4.2rem);
+      line-height: 0.95;
+      font-weight: 900;
+      letter-spacing: -0.06em;
+    }
+
+    .weather-label,
+    .weather-meta {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+
+    .forecast-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(70px, 1fr));
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .forecast-pill {
+      border-radius: 18px;
+      padding: 10px;
+      text-align: center;
+      color: var(--dark);
+      background: rgba(255, 255, 255, 0.44);
+      border: 1px solid rgba(255, 255, 255, 0.58);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.75);
+    }
+
+    .forecast-pill strong {
+      display: block;
+      font-size: 0.82rem;
+    }
+
+    .forecast-pill span {
+      display: block;
+      font-size: 1.2rem;
+      margin: 5px 0;
+    }
+
+    .forecast-pill small {
+      display: block;
+      color: rgba(16, 33, 58, 0.65);
+      font-size: 0.72rem;
+    }
+
+    .quote-card h2 {
+      margin: 8px 0 10px;
+      font-size: clamp(1.55rem, 3.2vw, 2.6rem);
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+    }
+
+    .quote-card p {
+      color: var(--muted);
+      line-height: 1.55;
+      margin: 0;
+    }
+
+    .view {
+      display: none;
+      animation: viewIn 0.5s cubic-bezier(0.2, 0.9, 0.2, 1);
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes viewIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+        filter: blur(8px);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+        filter: none;
+      }
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 380px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .section-card,
+    .panel {
+      padding: 18px;
+    }
+
+    .main-stack {
+      display: grid;
+      gap: 16px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-title h2,
+    .panel h2 {
+      margin: 0;
+      letter-spacing: -0.04em;
+    }
+
+    .section-title p {
+      margin: 5px 0 0;
+      color: rgba(16, 33, 58, 0.62);
+      font-size: 0.9rem;
+    }
+
+    .dark-note {
+      color: rgba(239, 248, 255, 0.75);
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 64px minmax(0, 1fr);
+      gap: 10px;
+      margin: 14px 0 10px;
+    }
+
+    .input-row button {
+      grid-column: 1 / -1;
+    }
+
+    .glass-input {
+      width: 100%;
+      min-height: 46px;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      border-radius: 17px;
+      padding: 12px 14px;
+      color: var(--dark);
+      background: rgba(255, 255, 255, 0.42);
+      outline: none;
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.82),
+        inset 0 -10px 22px rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      transition: box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    textarea.glass-input {
+      resize: vertical;
+      min-height: 170px;
+      line-height: 1.5;
+    }
+
+    .glass-input:focus {
+      transform: translateY(-1px);
+      box-shadow:
+        0 0 0 4px rgba(143, 216, 255, 0.22),
+        inset 0 1px 1px rgba(255, 255, 255, 0.9);
+    }
+
+    .glass-input::placeholder {
+      color: rgba(16, 33, 58, 0.48);
+    }
+
+    .habit-list {
+      display: grid;
+      gap: 9px;
+      margin-top: 14px;
+      max-height: 390px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .habit-row {
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: 9px;
+      padding: 9px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.7);
+    }
+
+    .habit-row span.name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 750;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .metric {
+      padding: 14px;
+      border-radius: 22px;
+      color: var(--dark);
+      background: rgba(255, 255, 255, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.58);
+    }
+
+    .metric span {
+      display: block;
+      color: rgba(16, 33, 58, 0.62);
+      font-weight: 800;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 1.75rem;
+      letter-spacing: -0.06em;
+      margin-top: 5px;
+    }
+
+    .summary-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 22px;
+      color: var(--dark);
+      background: rgba(255, 255, 255, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+    }
+
+    .progress-track {
+      height: 13px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(16, 33, 58, 0.14);
+      margin: 11px 0 8px;
+      box-shadow: inset 0 1px 4px rgba(16, 33, 58, 0.14);
+    }
+
+    .progress-track i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      border-radius: inherit;
+      background:
+        linear-gradient(90deg, rgba(93, 235, 148, 0.95), rgba(143, 216, 255, 0.95)),
+        radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.9), transparent 20%);
+      transition: width 0.55s ease;
+    }
+
+    .heatmap {
+      display: grid;
+      grid-template-columns: repeat(25, 1fr);
+      gap: 4px;
+      margin-top: 12px;
+    }
+
+    .heat-dot {
+      aspect-ratio: 1;
+      min-width: 7px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    }
+
+    .segmented {
+      display: inline-flex;
+      gap: 7px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(190px, 1fr));
+      gap: 12px;
+      overflow-x: auto;
+      padding: 4px 4px 12px;
+    }
+
+    .day-card {
+      min-width: 190px;
+      padding: 14px;
+      border-radius: 25px;
+    }
+
+    .day-card.today-card {
+      outline: 2px solid rgba(117, 240, 160, 0.55);
+    }
+
+    .day-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .day-top strong {
+      display: block;
+      font-size: 1.1rem;
+      letter-spacing: -0.03em;
+    }
+
+    .day-top small {
+      color: rgba(16, 33, 58, 0.62);
+      font-weight: 700;
+    }
+
+    .progress-ring {
+      --pct: 0;
+      width: 72px;
+      height: 72px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background:
+        conic-gradient(var(--green) calc(var(--pct) * 1%), rgba(16, 33, 58, 0.12) 0);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.82),
+        0 10px 26px rgba(16, 33, 58, 0.12);
+    }
+
+    .progress-ring::before {
+      content: "";
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.74);
+      box-shadow: inset 0 1px 8px rgba(16, 33, 58, 0.1);
+    }
+
+    .progress-ring span {
+      position: relative;
+      z-index: 1;
+      color: var(--dark);
+      font-size: 0.92rem;
+      font-weight: 900;
+    }
+
+    .task-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    .task-list li {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: rgba(16, 33, 58, 0.8);
+    }
+
+    .task-name {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .task-name b {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 700;
+    }
+
+    .status-box {
+      position: relative;
+      overflow: hidden;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(16, 33, 58, 0.28);
+      color: transparent;
+      background:
+        radial-gradient(circle at 25% 20%, rgba(255, 255, 255, 0.82), transparent 34%),
+        rgba(255, 255, 255, 0.38);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.75),
+        inset 0 -8px 18px rgba(16, 33, 58, 0.04);
+      cursor: pointer;
+      transition:
+        transform 0.18s cubic-bezier(0.2, 0.9, 0.25, 1.3),
+        border-radius 0.18s ease,
+        background 0.2s ease;
+    }
+
+    .status-box:hover {
+      transform: translateY(-2px) scale(1.08);
+    }
+
+    .status-box.done {
+      color: #07351d;
+      background:
+        radial-gradient(circle at 25% 20%, rgba(255, 255, 255, 0.85), transparent 28%),
+        linear-gradient(135deg, rgba(117, 240, 160, 0.98), rgba(36, 178, 105, 0.86));
+      border-color: rgba(28, 141, 82, 0.35);
+      font-weight: 1000;
+    }
+
+    .status-box.missed {
+      color: #fff;
+      background:
+        radial-gradient(circle at 25% 20%, rgba(255, 255, 255, 0.62), transparent 30%),
+        linear-gradient(135deg, rgba(255, 111, 145, 0.98), rgba(220, 50, 87, 0.84));
+      border-color: rgba(160, 35, 64, 0.3);
+      font-weight: 1000;
+    }
+
+    .matrix-wrap {
+      max-width: 100%;
+      overflow: auto;
+      border-radius: 24px;
+      padding: 4px;
+    }
+
+    .habit-matrix {
+      border-collapse: separate;
+      border-spacing: 6px;
+      width: max-content;
+      min-width: 940px;
+    }
+
+    .habit-matrix th,
+    .habit-matrix td {
+      text-align: center;
+      padding: 2px;
+    }
+
+    .habit-matrix th {
+      color: rgba(16, 33, 58, 0.66);
+      font-size: 0.76rem;
+      white-space: nowrap;
+    }
+
+    .habit-matrix th.day-head {
+      min-width: 38px;
+      padding: 8px 5px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+    }
+
+    .habit-matrix th.day-head b {
+      display: block;
+      color: var(--dark);
+      font-size: 0.88rem;
+    }
+
+    .sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 3;
+      min-width: 185px;
+      max-width: 185px;
+      text-align: left !important;
+      border-radius: 15px;
+      padding: 8px 10px !important;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 8px 0 20px rgba(16, 33, 58, 0.08);
+    }
+
+    .matrix-name {
+      color: var(--dark) !important;
+      font-size: 0.86rem !important;
+    }
+
+    .matrix-name span {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 160px;
+    }
+
+    .cell-pct {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: rgba(16, 33, 58, 0.68);
+    }
+
+    .calendar-card {
+      padding: 20px;
+    }
+
+    .weekday-row,
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .weekday-row {
+      margin-bottom: 10px;
+      color: rgba(16, 33, 58, 0.62);
+      font-weight: 900;
+      text-align: center;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .calendar-day {
+      min-height: 118px;
+      border: none;
+      text-align: left;
+      padding: 14px;
+      cursor: pointer;
+      color: var(--dark);
+      transition:
+        transform 0.22s ease,
+        box-shadow 0.22s ease;
+    }
+
+    .calendar-day:hover {
+      transform: translateY(-4px) scale(1.01);
+    }
+
+    .calendar-day.blank {
+      visibility: hidden;
+    }
+
+    .calendar-day.today {
+      outline: 2px solid rgba(39, 181, 108, 0.5);
+    }
+
+    .calendar-day strong {
+      display: block;
+      font-size: 1.15rem;
+      letter-spacing: -0.04em;
+    }
+
+    .calendar-day span {
+      display: block;
+      color: rgba(16, 33, 58, 0.62);
+      font-size: 0.82rem;
+      margin-top: 4px;
+    }
+
+    .mini-bar {
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(16, 33, 58, 0.12);
+      margin-top: 12px;
+    }
+
+    .mini-bar i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--green), var(--blue));
+      border-radius: inherit;
+    }
+
+    .notes-layout,
+    .tool-grid,
+    .weather-layout {
+      display: grid;
+      grid-template-columns: 420px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .notes-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .note-card {
+      padding: 16px;
+    }
+
+    .note-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .note-date {
+      color: rgba(16, 33, 58, 0.62);
+      font-weight: 900;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .note-card h3 {
+      margin: 0 0 8px;
+      letter-spacing: -0.03em;
+    }
+
+    .note-card p {
+      margin: 0;
+      color: rgba(16, 33, 58, 0.72);
+      line-height: 1.58;
+    }
+
+    .tool-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tool-card {
+      padding: 22px;
+    }
+
+    .tool-display {
+      margin: 16px 0;
+      font-size: clamp(3rem, 7vw, 5.8rem);
+      line-height: 0.95;
+      letter-spacing: -0.08em;
+      font-weight: 950;
+      color: var(--dark);
+      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .tool-actions {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .timer-set {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 9px;
+      margin-top: 14px;
+    }
+
+    .forecast-detail {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .forecast-detail-card {
+      padding: 15px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.58);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.7);
+    }
+
+    .forecast-detail-card strong {
+      display: block;
+      font-size: 0.95rem;
+    }
+
+    .forecast-detail-card .weather-emoji {
+      display: block;
+      font-size: 2rem;
+      margin: 10px 0;
+    }
+
+    .forecast-detail-card small {
+      color: rgba(16, 33, 58, 0.65);
+      line-height: 1.45;
+    }
+
+    .empty {
+      color: rgba(16, 33, 58, 0.58);
+      padding: 16px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      line-height: 1.5;
+    }
+
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      display: grid;
+      place-items: center;
+      padding: 22px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(138, 221, 255, 0.55), transparent 28%),
+        radial-gradient(circle at 80% 22%, rgba(217, 180, 255, 0.52), transparent 28%),
+        rgba(7, 14, 30, 0.54);
+      backdrop-filter: blur(28px) saturate(160%);
+      -webkit-backdrop-filter: blur(28px) saturate(160%);
+      transition:
+        opacity 0.8s ease,
+        transform 0.8s ease,
+        filter 0.8s ease;
+    }
+
+    #splash.hide {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.04);
+      filter: blur(14px);
+    }
+
+    .splash-card {
+      width: min(740px, 100%);
+      padding: clamp(28px, 5vw, 54px);
+      text-align: center;
+      border-radius: 44px;
+      animation: splashIn 0.9s cubic-bezier(0.2, 0.9, 0.2, 1);
+    }
+
+    .splash-card h1 {
+      margin: 16px 0 12px;
+      font-size: clamp(2rem, 5vw, 4.5rem);
+      line-height: 0.98;
+      letter-spacing: -0.07em;
+    }
+
+    .splash-card p {
+      color: var(--muted);
+      margin: 0 0 22px;
+      line-height: 1.6;
+    }
+
+    @keyframes splashIn {
+      from {
+        opacity: 0;
+        transform: translateY(28px) scale(0.94);
+        filter: blur(18px);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+        filter: none;
+      }
+    }
+
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      background: rgba(255, 255, 255, 0.65);
+      pointer-events: none;
+      animation: ripple 0.7s ease-out forwards;
+      mix-blend-mode: screen;
+    }
+
+    @keyframes ripple {
+      to {
+        transform: translate(-50%, -50%) scale(2.8);
+        opacity: 0;
+      }
+    }
+
+    @media (max-width: 1120px) {
+      .hero-grid,
+      .dashboard-grid,
+      .notes-layout,
+      .weather-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .panel {
+        position: static;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .top-clock {
+        text-align: left;
+      }
+
+      .nav {
+        justify-content: flex-start;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .app {
+        width: min(100% - 18px, 1460px);
+        padding-top: 10px;
+      }
+
+      .hero-grid,
+      .tool-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .forecast-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .metric-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .weekday-row,
+      .calendar-grid {
+        gap: 6px;
+      }
+
+      .calendar-day {
+        min-height: 92px;
+        padding: 10px;
+        border-radius: 20px;
+      }
+
+      .calendar-day span {
+        font-size: 0.72rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <svg class="svg-filters" aria-hidden="true">
+    <filter id="water-distortion" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="9" result="noise">
+        <animate attributeName="baseFrequency" dur="10s"
+          values="0.012 0.018;0.018 0.012;0.012 0.018" repeatCount="indefinite" />
+      </feTurbulence>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G" />
+      <feGaussianBlur stdDeviation="0.05" />
+    </filter>
+  </svg>
+
+  <div class="bg-layer" aria-hidden="true">
+    <div class="blob one"></div>
+    <div class="blob two"></div>
+    <div class="blob three"></div>
+  </div>
+
+  <section id="splash">
+    <div class="splash-card glass">
+      <div class="icon-bubble" style="margin: 0 auto;">💧</div>
+      <h1 class="liquid-text">this application was made by VIRAJ JAINT</h1>
+      <p>Premium liquid-glass habit tracking, progress, notes, weather, stopwatch, timer and calendar.</p>
+      <button id="splashSkip" class="glass-btn">Enter Application</button>
+    </div>
+  </section>
+
+  <main class="app">
+    <header class="topbar glass">
+      <div class="brand">
+        <div class="icon-bubble">✓</div>
+        <div class="brand-title">
+          <strong class="liquid-text">Liquid Habit OS</strong>
+          <span>Habit tracker by Viraj Jaint</span>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-btn active" data-view="dashboard">🏠 Dashboard</button>
+        <button class="nav-btn" data-view="calendar">📅 Calendar</button>
+        <button class="nav-btn" data-view="notes">📝 Notes</button>
+        <button class="nav-btn" data-view="tools">⏱ Tools</button>
+        <button class="nav-btn" data-view="weather">🌦 Weather</button>
+      </nav>
+
+      <div class="top-clock">
+        <strong id="topClock">--:--</strong>
+        <span id="topDate">Loading...</span>
+      </div>
+    </header>
+
+    <section class="hero-grid">
+      <article class="hero-card glass">
+        <span class="eyebrow">⌚ Live Clock</span>
+        <div id="bigTime" class="big-time liquid-text">--:--</div>
+        <div id="bigDate" class="big-date">Loading date...</div>
+      </article>
+
+      <article class="hero-card glass">
+        <div class="section-title" style="margin-bottom: 0;">
+          <div>
+            <span class="eyebrow">🌦 Real Weather</span>
+          </div>
+          <button class="glass-btn tiny" data-refresh-weather>Refresh</button>
+        </div>
+
+        <div class="weather-now">
+          <div id="weatherIcon" class="icon-bubble weather-icon">⌁</div>
+          <div>
+            <div id="weatherTemp" class="weather-temp liquid-text">--°</div>
+            <div id="weatherLabel" class="weather-label">Getting forecast...</div>
+          </div>
+        </div>
+
+        <div id="weatherMeta" class="weather-meta">Allow location for live weather.</div>
+        <div id="forecastStrip" class="forecast-strip"></div>
+      </article>
+
+      <article class="hero-card glass quote-card">
+        <span class="eyebrow">✨ 365-Day Motivation</span>
+        <h2 id="motivationLine" class="liquid-text">Loading motivation...</h2>
+        <p>One new motivational line appears automatically every day of the year.</p>
+      </article>
+    </section>
+
+    <section id="view-dashboard" class="view active">
+      <div class="dashboard-grid">
+        <aside class="panel glass light">
+          <h2>My Habits</h2>
+          <p style="color: rgba(16,33,58,.62); margin: 6px 0 0;">
+            Tap a box: empty → tick → cross → empty.
+          </p>
+
+          <form id="habitForm" class="input-row">
+            <input id="habitIcon" class="glass-input" maxlength="4" placeholder="✨" />
+            <input id="habitName" class="glass-input" placeholder="Add a habit..." required />
+            <button class="glass-btn" type="submit">+ Add Habit</button>
+          </form>
+
+          <div id="habitList" class="habit-list"></div>
+
+          <div class="metric-grid">
+            <div class="metric">
+              <span>Today</span>
+              <strong id="todayPct">0%</strong>
+            </div>
+            <div class="metric">
+              <span>Week</span>
+              <strong id="weekPct">0%</strong>
+            </div>
+            <div class="metric">
+              <span>Month</span>
+              <strong id="monthPct">0%</strong>
+            </div>
+            <div class="metric">
+              <span>Streak</span>
+              <strong id="streakText">0d</strong>
+            </div>
+          </div>
+
+          <div class="summary-box">
+            <strong>Monthly Progress</strong>
+            <div class="progress-track"><i id="monthlyBar"></i></div>
+            <small id="summaryText">No data yet.</small>
+          </div>
+
+          <div class="summary-box">
+            <strong>365-Day Glow Map</strong>
+            <div id="yearHeatmap" class="heatmap"></div>
+          </div>
+        </aside>
+
+        <div class="main-stack">
+          <section class="section-card glass light">
+            <div class="section-title">
+              <div>
+                <h2>Weekly Progress</h2>
+                <p id="weekRange">This week</p>
+              </div>
+              <div class="segmented">
+                <button id="prevWeek" class="glass-btn tiny">← Prev</button>
+                <button id="thisWeek" class="glass-btn tiny">This Week</button>
+                <button id="nextWeek" class="glass-btn tiny">Next →</button>
+              </div>
+            </div>
+
+            <div id="weekGrid" class="week-grid"></div>
+          </section>
+
+          <section class="section-card glass light">
+            <div class="section-title">
+              <div>
+                <h2>Monthly Habit Matrix</h2>
+                <p>Spreadsheet-style monthly tracking inspired by your reference images.</p>
+              </div>
+              <div class="segmented">
+                <button id="prevMonthDash" class="glass-btn tiny">← Month</button>
+                <button id="nextMonthDash" class="glass-btn tiny">Month →</button>
+              </div>
+            </div>
+
+            <h3 id="monthTitle" style="margin: 0 0 12px;"></h3>
+            <div id="matrixWrap" class="matrix-wrap"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-calendar" class="view">
+      <div class="calendar-card glass light">
+        <div class="section-title">
+          <div>
+            <h2 id="calendarTitle">Calendar</h2>
+            <p>Click any day to jump its week into the dashboard.</p>
+          </div>
+          <div class="segmented">
+            <button id="prevMonthCal" class="glass-btn tiny">← Prev</button>
+            <button id="nextMonthCal" class="glass-btn tiny">Next →</button>
+          </div>
+        </div>
+
+        <div class="weekday-row">
+          <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
+        </div>
+        <div id="calendarGrid" class="calendar-grid"></div>
+      </div>
+    </section>
+
+    <section id="view-notes" class="view">
+      <div class="notes-layout">
+        <form id="noteForm" class="panel glass light">
+          <h2>Save Notes</h2>
+          <p style="color: rgba(16,33,58,.62); margin-top: 6px;">
+            Notes are saved locally for future use.
+          </p>
+
+          <div style="display: grid; gap: 10px; margin-top: 14px;">
+            <input id="noteTitle" class="glass-input" placeholder="Note title" />
+            <input id="noteDate" class="glass-input" type="date" />
+            <textarea id="noteBody" class="glass-input" placeholder="Write your note..."></textarea>
+            <button class="glass-btn" type="submit">Save Note</button>
+          </div>
+        </form>
+
+        <div class="section-card glass light">
+          <div class="section-title">
+            <div>
+              <h2>Saved Notes</h2>
+              <p>Your future notes appear here.</p>
+            </div>
+          </div>
+          <div id="notesList" class="notes-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-tools" class="view">
+      <div class="tool-grid">
+        <article class="tool-card glass light">
+          <h2>Stopwatch</h2>
+          <div id="swDisplay" class="tool-display">00:00:00.00</div>
+          <div class="tool-actions">
+            <button id="swStart" class="glass-btn">Start</button>
+            <button id="swPause" class="glass-btn">Pause</button>
+            <button id="swReset" class="glass-btn">Reset</button>
+          </div>
+        </article>
+
+        <article class="tool-card glass light">
+          <h2>Timer</h2>
+          <div id="timerDisplay" class="tool-display">00:25:00</div>
+
+          <div class="timer-set">
+            <input id="timerMinutes" class="glass-input" type="number" min="1" max="999" value="25" />
+            <button id="timerSet" class="glass-btn">Set Min</button>
+          </div>
+
+          <p id="timerStatus" style="color: rgba(16,33,58,.62);">Ready.</p>
+
+          <div class="tool-actions">
+            <button id="timerStart" class="glass-btn">Start</button>
+            <button id="timerPause" class="glass-btn">Pause</button>
+            <button id="timerReset" class="glass-btn">Reset</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="view-weather" class="view">
+      <div class="weather-layout">
+        <article class="panel glass light">
+          <h2>Live Weather</h2>
+          <p style="color: rgba(16,33,58,.62);">
+            Uses your location if permission is allowed. Otherwise it uses a fallback location.
+          </p>
+
+          <div class="weather-now">
+            <div id="weatherIcon2" class="icon-bubble weather-icon">⌁</div>
+            <div>
+              <div id="weatherTemp2" class="weather-temp" style="color: var(--dark);">--°</div>
+              <div id="weatherLabel2" style="color: rgba(16,33,58,.66);">Loading...</div>
+            </div>
+          </div>
+
+          <p id="weatherUpdated" style="color: rgba(16,33,58,.62);">Not updated yet.</p>
+          <button class="glass-btn" data-refresh-weather>Refresh Weather</button>
+        </article>
+
+        <article class="section-card glass light">
+          <div class="section-title">
+            <div>
+              <h2>Forecast</h2>
+              <p>7-day weather forecast.</p>
+            </div>
+          </div>
+
+          <div id="weatherDetails" class="forecast-detail"></div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "viraj-liquid-habit-tracker-v1";
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+
+      const pad = (n) => String(n).padStart(2, "0");
+
+      function uid() {
+        return Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+      }
+
+      function esc(value = "") {
+        return String(value).replace(/[&<>"']/g, (char) => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;"
+        })[char]);
+      }
+
+      function formatDate(date) {
+        return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+      }
+
+      function formatMonth(date) {
+        return `${date.getFullYear()}-${pad(date.getMonth() + 1)}`;
+      }
+
+      function parseDate(key) {
+        const [y, m, d] = key.split("-").map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function parseMonth(cursor) {
+        const [y, m] = cursor.split("-").map(Number);
+        return { year: y, month: m - 1 };
+      }
+
+      function addDays(date, amount) {
+        const d = new Date(date);
+        d.setDate(d.getDate() + amount);
+        return d;
+      }
+
+      function startOfWeek(date) {
+        const d = new Date(date);
+        const day = (d.getDay() + 6) % 7;
+        d.setDate(d.getDate() - day);
+        d.setHours(0, 0, 0, 0);
+        return d;
+      }
+
+      function daysOfMonth(cursor) {
+        const { year, month } = parseMonth(cursor);
+        const total = new Date(year, month + 1, 0).getDate();
+        return Array.from({ length: total }, (_, i) => new Date(year, month, i + 1));
+      }
+
+      function dayOfYear(date) {
+        const now = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+        const start = Date.UTC(date.getFullYear(), 0, 0);
+        return Math.floor((now - start) / 86400000);
+      }
+
+      function niceDate(date) {
+        return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+      }
+
+      function weekday(date) {
+        return date.toLocaleDateString(undefined, { weekday: "short" });
+      }
+
+      function defaultState() {
+        const starterHabits = [
+          ["🌅", "Wake up at 05:00"],
+          ["🏋️", "Gym"],
+          ["📚", "Reading / Learning"],
+          ["🗓️", "Day Planning"],
+          ["💧", "Drink Water"],
+          ["🧘", "Meditation"],
+          ["📵", "Social Media Detox"],
+          ["🚿", "Cold Shower"]
+        ];
+
+        return {
+          habits: starterHabits.map(([icon, name]) => ({
+            id: uid(),
+            icon,
+            name,
+            log: {}
+          })),
+          notes: [],
+          weekAnchor: formatDate(new Date()),
+          monthCursor: formatMonth(new Date())
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          return { ...defaultState(), ...JSON.parse(raw) };
+        } catch {
+          return defaultState();
+        }
+      }
+
+      let state = loadState();
+
+      function ensureState() {
+        if (!Array.isArray(state.habits)) state.habits = [];
+        if (!Array.isArray(state.notes)) state.notes = [];
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(state.weekAnchor || "")) {
+          state.weekAnchor = formatDate(new Date());
+        }
+        if (!/^\d{4}-\d{2}$/.test(state.monthCursor || "")) {
+          state.monthCursor = formatMonth(new Date());
+        }
+
+        state.habits.forEach((habit) => {
+          if (!habit.id) habit.id = uid();
+          if (!habit.icon) habit.icon = "✨";
+          if (!habit.log || typeof habit.log !== "object") habit.log = {};
+        });
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (error) {
+          console.warn("Could not save app state:", error);
+        }
+      }
+
+      ensureState();
+      saveState();
+
+      function statusFor(habit, key) {
+        const value = habit.log?.[key];
+        if (value === true) return 1;
+        if (value === -1) return -1;
+        if (value === 1) return 1;
+        return 0;
+      }
+
+      function dayStats(key) {
+        const total = state.habits.length;
+        let done = 0;
+        let missed = 0;
+
+        state.habits.forEach((habit) => {
+          const status = statusFor(habit, key);
+          if (status === 1) done++;
+          if (status === -1) missed++;
+        });
+
+        return {
+          total,
+          done,
+          missed,
+          empty: Math.max(0, total - done - missed),
+          pct: total ? Math.round((done / total) * 100) : 0
+        };
+      }
+
+      function rangeStats(keys) {
+        const total = state.habits.length * keys.length;
+        let done = 0;
+        let missed = 0;
+
+        state.habits.forEach((habit) => {
+          keys.forEach((key) => {
+            const status = statusFor(habit, key);
+            if (status === 1) done++;
+            if (status === -1) missed++;
+          });
+        });
+
+        return {
+          total,
+          done,
+          missed,
+          pct: total ? Math.round((done / total) * 100) : 0
+        };
+      }
+
+      function statusButton(habitId, key, status) {
+        const cls = status === 1 ? "done" : status === -1 ? "missed" : "";
+        const mark = status === 1 ? "✓" : status === -1 ? "×" : "";
+        const label = status === 1 ? "Completed" : status === -1 ? "Missed" : "Empty";
+        return `
+          <button
+            class="status-box ${cls}"
+            data-toggle-status
+            data-habit-id="${esc(habitId)}"
+            data-date="${esc(key)}"
+            aria-label="${label} for ${esc(key)}"
+            type="button"
+          >${mark}</button>
+        `;
+      }
+
+      function cycleStatus(habitId, key) {
+        const habit = state.habits.find((item) => item.id === habitId);
+        if (!habit) return;
+
+        const current = statusFor(habit, key);
+        const next = current === 0 ? 1 : current === 1 ? -1 : 0;
+
+        if (next === 0) delete habit.log[key];
+        else habit.log[key] = next;
+
+        saveState();
+        renderAll();
+      }
+
+      function currentStreak() {
+        if (!state.habits.length) return 0;
+
+        let count = 0;
+        let d = new Date();
+
+        for (let i = 0; i < 365; i++) {
+          const stats = dayStats(formatDate(d));
+          if (stats.pct === 100) {
+            count++;
+            d = addDays(d, -1);
+          } else {
+            break;
+          }
+        }
+
+        return count;
+      }
+
+      function renderHabitList() {
+        const list = $("#habitList");
+        const today = formatDate(new Date());
+
+        if (!state.habits.length) {
+          list.innerHTML = `<div class="empty">No habits yet. Add your first habit above.</div>`;
+          return;
+        }
+
+        list.innerHTML = state.habits.map((habit) => {
+          const status = statusFor(habit, today);
+
+          return `
+            <div class="habit-row">
+              <span class="icon-bubble small">${esc(habit.icon)}</span>
+              <span class="name">${esc(habit.name)}</span>
+              ${statusButton(habit.id, today, status)}
+              <button class="mini-btn" data-delete-habit="${esc(habit.id)}" type="button" aria-label="Delete habit">🗑</button>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderStats() {
+        const todayKey = formatDate(new Date());
+        const today = dayStats(todayKey);
+
+        const anchor = parseDate(state.weekAnchor);
+        const weekStart = startOfWeek(anchor);
+        const weekKeys = Array.from({ length: 7 }, (_, i) => formatDate(addDays(weekStart, i)));
+        const week = rangeStats(weekKeys);
+
+        const monthKeys = daysOfMonth(state.monthCursor).map(formatDate);
+        const month = rangeStats(monthKeys);
+
+        $("#todayPct").textContent = `${today.pct}%`;
+        $("#weekPct").textContent = `${week.pct}%`;
+        $("#monthPct").textContent = `${month.pct}%`;
+        $("#streakText").textContent = `${currentStreak()}d`;
+        $("#monthlyBar").style.width = `${month.pct}%`;
+        $("#summaryText").textContent =
+          `${state.habits.length} habits • ${month.done} completed • ${month.missed} crossed this month`;
+
+        renderHeatmap();
+      }
+
+      function renderHeatmap() {
+        const heatmap = $("#yearHeatmap");
+        const year = new Date().getFullYear();
+        const start = new Date(year, 0, 1);
+
+        heatmap.innerHTML = Array.from({ length: 365 }, (_, i) => {
+          const d = addDays(start, i);
+          const key = formatDate(d);
+          const pct = dayStats(key).pct;
+          const bg = pct
+            ? `rgba(117, 240, 160, ${Math.min(0.92, 0.16 + pct / 115).toFixed(2)})`
+            : "rgba(255,255,255,.24)";
+
+          return `<span class="heat-dot" title="${esc(key)}: ${pct}%" style="background:${bg}"></span>`;
+        }).join("");
+      }
+
+      function renderWeek() {
+        const grid = $("#weekGrid");
+        const anchor = parseDate(state.weekAnchor);
+        const weekStart = startOfWeek(anchor);
+        const dates = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
+        const todayKey = formatDate(new Date());
+
+        $("#weekRange").textContent =
+          `${niceDate(dates[0])} - ${niceDate(dates[6])}`;
+
+        grid.innerHTML = dates.map((date) => {
+          const key = formatDate(date);
+          const stats = dayStats(key);
+          const tasks = state.habits.length
+            ? state.habits.map((habit) => `
+                <li>
+                  <span class="task-name">
+                    <span>${esc(habit.icon)}</span>
+                    <b>${esc(habit.name)}</b>
+                  </span>
+                  ${statusButton(habit.id, key, statusFor(habit, key))}
+                </li>
+              `).join("")
+            : `<li>No habits yet.</li>`;
+
+          return `
+            <article class="day-card glass light ${key === todayKey ? "today-card" : ""}">
+              <div class="day-top">
+                <div>
+                  <strong>${weekday(date)}</strong>
+                  <small>${niceDate(date)}</small>
+                </div>
+                <div class="progress-ring" style="--pct:${stats.pct}">
+                  <span>${stats.pct}%</span>
+                </div>
+              </div>
+              <ul class="task-list">${tasks}</ul>
+            </article>
+          `;
+        }).join("");
+      }
+
+      function renderMonthMatrix() {
+        const wrap = $("#matrixWrap");
+        const dates = daysOfMonth(state.monthCursor);
+        const { year, month } = parseMonth(state.monthCursor);
+
+        $("#monthTitle").textContent =
+          new Date(year, month, 1).toLocaleDateString(undefined, {
+            month: "long",
+            year: "numeric"
+          });
+
+        if (!state.habits.length) {
+          wrap.innerHTML = `<div class="empty">Add habits to see the monthly matrix.</div>`;
+          return;
+        }
+
+        const header = dates.map((date) => `
+          <th class="day-head">
+            <span>${weekday(date).slice(0, 2)}</span>
+            <b>${date.getDate()}</b>
+          </th>
+        `).join("");
+
+        const habitRows = state.habits.map((habit) => `
+          <tr>
+            <th class="sticky-col matrix-name">
+              <span>${esc(habit.icon)} ${esc(habit.name)}</span>
+            </th>
+            ${dates.map((date) => {
+              const key = formatDate(date);
+              return `<td>${statusButton(habit.id, key, statusFor(habit, key))}</td>`;
+            }).join("")}
+          </tr>
+        `).join("");
+
+        const progressRow = `
+          <tr>
+            <th class="sticky-col matrix-name">Progress</th>
+            ${dates.map((date) => {
+              const stats = dayStats(formatDate(date));
+              return `<td><span class="cell-pct">${stats.pct}%</span></td>`;
+            }).join("")}
+          </tr>
+        `;
+
+        const doneRow = `
+          <tr>
+            <th class="sticky-col matrix-name">Done</th>
+            ${dates.map((date) => {
+              const stats = dayStats(formatDate(date));
+              return `<td><span class="cell-pct">${stats.done}</span></td>`;
+            }).join("")}
+          </tr>
+        `;
+
+        const missedRow = `
+          <tr>
+            <th class="sticky-col matrix-name">Not Done</th>
+            ${dates.map((date) => {
+              const stats = dayStats(formatDate(date));
+              return `<td><span class="cell-pct">${stats.total - stats.done}</span></td>`;
+            }).join("")}
+          </tr>
+        `;
+
+        wrap.innerHTML = `
+          <table class="habit-matrix">
+            <thead>
+              <tr>
+                <th class="sticky-col matrix-name">My Habits</th>
+                ${header}
+              </tr>
+            </thead>
+            <tbody>
+              ${habitRows}
+              ${progressRow}
+              ${doneRow}
+              ${missedRow}
+            </tbody>
+          </table>
+        `;
+      }
+
+      function renderCalendar() {
+        const grid = $("#calendarGrid");
+        const { year, month } = parseMonth(state.monthCursor);
+        const first = new Date(year, month, 1);
+        const total = new Date(year, month + 1, 0).getDate();
+        const offset = (first.getDay() + 6) % 7;
+        const todayKey = formatDate(new Date());
+
+        $("#calendarTitle").textContent =
+          first.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+
+        const blanks = Array.from({ length: offset }, () =>
+          `<div class="calendar-day blank"></div>`
+        ).join("");
+
+        const days = Array.from({ length: total }, (_, i) => {
+          const date = new Date(year, month, i + 1);
+          const key = formatDate(date);
+          const stats = dayStats(key);
+
+          return `
+            <button class="calendar-day glass light ${key === todayKey ? "today" : ""}"
+              data-calendar-date="${esc(key)}" type="button">
+              <strong>${i + 1}</strong>
+              <span>${weekday(date)} • ${stats.done}/${stats.total || 0} done</span>
+              <div class="mini-bar"><i style="width:${stats.pct}%"></i></div>
+            </button>
+          `;
+        }).join("");
+
+        grid.innerHTML = blanks + days;
+      }
+
+      function renderNotes() {
+        const list = $("#notesList");
+
+        if (!state.notes.length) {
+          list.innerHTML = `<div class="empty">No notes saved yet. Create one from the form.</div>`;
+          return;
+        }
+
+        const sorted = [...state.notes].sort((a, b) => {
+          const ad = a.date || a.createdAt;
+          const bd = b.date || b.createdAt;
+          return String(bd).localeCompare(String(ad));
+        });
+
+        list.innerHTML = sorted.map((note) => `
+          <article class="note-card glass light">
+            <div class="note-top">
+              <span class="note-date">${esc(note.date || "No date")}</span>
+              <button class="mini-btn" data-delete-note="${esc(note.id)}" type="button">🗑</button>
+            </div>
+            <h3>${esc(note.title || "Untitled note")}</h3>
+            <p>${esc(note.body || "").replace(/\n/g, "<br>")}</p>
+          </article>
+        `).join("");
+      }
+
+      function renderAll() {
+        renderHabitList();
+        renderStats();
+        renderWeek();
+        renderMonthMatrix();
+        renderCalendar();
+        renderNotes();
+      }
+
+      $("#habitForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+
+        const icon = $("#habitIcon").value.trim() || "✨";
+        const name = $("#habitName").value.trim();
+
+        if (!name) return;
+
+        state.habits.push({
+          id: uid(),
+          icon,
+          name,
+          log: {}
+        });
+
+        $("#habitIcon").value = "";
+        $("#habitName").value = "";
+
+        saveState();
+        renderAll();
+      });
+
+      $("#noteDate").value = formatDate(new Date());
+
+      $("#noteForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+
+        const title = $("#noteTitle").value.trim() || "Untitled note";
+        const date = $("#noteDate").value || formatDate(new Date());
+        const body = $("#noteBody").value.trim();
+
+        if (!title && !body) return;
+
+        state.notes.unshift({
+          id: uid(),
+          title,
+          date,
+          body,
+          createdAt: new Date().toISOString()
+        });
+
+        $("#noteTitle").value = "";
+        $("#noteBody").value = "";
+        $("#noteDate").value = formatDate(new Date());
+
+        saveState();
+        renderNotes();
+      });
+
+      document.addEventListener("click", (event) => {
+        const status = event.target.closest("[data-toggle-status]");
+        if (status) {
+          cycleStatus(status.dataset.habitId, status.dataset.date);
+          return;
+        }
+
+        const deleteHabit = event.target.closest("[data-delete-habit]");
+        if (deleteHabit) {
+          const id = deleteHabit.dataset.deleteHabit;
+          const habit = state.habits.find((item) => item.id === id);
+          if (habit && confirm(`Delete "${habit.name}"?`)) {
+            state.habits = state.habits.filter((item) => item.id !== id);
+            saveState();
+            renderAll();
+          }
+          return;
+        }
+
+        const deleteNote = event.target.closest("[data-delete-note]");
+        if (deleteNote) {
+          state.notes = state.notes.filter((item) => item.id !== deleteNote.dataset.deleteNote);
+          saveState();
+          renderNotes();
+          return;
+        }
+
+        const cal = event.target.closest("[data-calendar-date]");
+        if (cal) {
+          state.weekAnchor = cal.dataset.calendarDate;
+          state.monthCursor = formatMonth(parseDate(cal.dataset.calendarDate));
+          saveState();
+          renderAll();
+          showView("dashboard");
+          return;
+        }
+
+        const weatherRefresh = event.target.closest("[data-refresh-weather]");
+        if (weatherRefresh) {
+          initWeather();
+        }
+      });
+
+      $("#prevWeek").addEventListener("click", () => moveWeek(-7));
+      $("#nextWeek").addEventListener("click", () => moveWeek(7));
+      $("#thisWeek").addEventListener("click", () => {
+        state.weekAnchor = formatDate(new Date());
+        state.monthCursor = formatMonth(new Date());
+        saveState();
+        renderAll();
+      });
+
+      function moveWeek(days) {
+        const date = addDays(parseDate(state.weekAnchor), days);
+        state.weekAnchor = formatDate(date);
+        state.monthCursor = formatMonth(date);
+        saveState();
+        renderAll();
+      }
+
+      $("#prevMonthDash").addEventListener("click", () => moveMonth(-1));
+      $("#nextMonthDash").addEventListener("click", () => moveMonth(1));
+      $("#prevMonthCal").addEventListener("click", () => moveMonth(-1));
+      $("#nextMonthCal").addEventListener("click", () => moveMonth(1));
+
+      function moveMonth(amount) {
+        const { year, month } = parseMonth(state.monthCursor);
+        const date = new Date(year, month + amount, 1);
+        state.monthCursor = formatMonth(date);
+        saveState();
+        renderAll();
+      }
+
+      function showView(view) {
+        $$(".nav-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.view === view);
+        });
+
+        $$(".view").forEach((section) => {
+          section.classList.toggle("active", section.id === `view-${view}`);
+        });
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      $$(".nav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => showView(btn.dataset.view));
+      });
+
+      const starts = [
+        "Tiny wins become visible progress when you",
+        "Your future self is built each time you",
+        "Discipline feels lighter when you",
+        "Momentum appears the moment you",
+        "A premium life starts when you",
+        "The strongest version of you grows when you",
+        "Today becomes powerful when you",
+        "You do not need perfection; you need to",
+        "Confidence compounds when you",
+        "Your streak is proof that you can",
+        "Progress becomes beautiful when you",
+        "The quiet work matters when you",
+        "Every checked box teaches you to",
+        "Your goals move closer when you",
+        "Small habits create big identity when you"
+      ];
+
+      const actions = [
+        "finish one honest task",
+        "protect your focus",
+        "show up before motivation arrives",
+        "choose action over delay",
+        "respect your plan",
+        "complete the next small step",
+        "turn intention into motion",
+        "keep one promise to yourself",
+        "make your routine easier to repeat",
+        "start before you feel ready",
+        "track the truth and improve it",
+        "practice with patience",
+        "move with calm consistency",
+        "build the day one box at a time",
+        "return to the habit after missing once"
+      ];
+
+      const endings = [
+        "today.",
+        "with calm energy.",
+        "one minute at a time.",
+        "without waiting for perfect conditions.",
+        "and let the progress speak.",
+        "because consistency is the real luxury.",
+        "even if the step feels small.",
+        "until effort becomes identity.",
+        "and make discipline feel natural.",
+        "with premium focus."
+      ];
+
+      function motivationFor(date) {
+        const index = (dayOfYear(date) - 1) % 365;
+        return `Day ${index + 1}/365 — ${starts[index % starts.length]} ${actions[(index * 7) % actions.length]} ${endings[(index * 13) % endings.length]}`;
+      }
+
+      let lastMotivationKey = "";
+
+      function updateMotivation() {
+        const key = formatDate(new Date());
+        if (key !== lastMotivationKey) {
+          $("#motivationLine").textContent = motivationFor(new Date());
+          lastMotivationKey = key;
+        }
+      }
+
+      function updateClock() {
+        const now = new Date();
+
+        $("#bigTime").textContent = now.toLocaleTimeString(undefined, {
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+
+        $("#bigDate").textContent = now.toLocaleDateString(undefined, {
+          weekday: "long",
+          month: "long",
+          day: "numeric",
+          year: "numeric"
+        });
+
+        $("#topClock").textContent = now.toLocaleTimeString(undefined, {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit"
+        });
+
+        $("#topDate").textContent = now.toLocaleDateString(undefined, {
+          weekday: "short",
+          month: "short",
+          day: "numeric"
+        });
+
+        updateMotivation();
+      }
+
+      function formatClockMs(ms, centis = false) {
+        const safe = Math.max(0, ms);
+        const totalSeconds = Math.floor(safe / 1000);
+        const hours = Math.floor(totalSeconds / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
+
+        if (centis) {
+          const cs = Math.floor((safe % 1000) / 10);
+          return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}.${pad(cs)}`;
+        }
+
+        return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+      }
+
+      let swBase = 0;
+      let swStartedAt = 0;
+      let swRunning = false;
+      let swTimer = null;
+
+      function currentStopwatchMs() {
+        return swBase + (swRunning ? Date.now() - swStartedAt : 0);
+      }
+
+      function renderStopwatch() {
+        $("#swDisplay").textContent = formatClockMs(currentStopwatchMs(), true);
+      }
+
+      $("#swStart").addEventListener("click", () => {
+        if (swRunning) return;
+        swRunning = true;
+        swStartedAt = Date.now();
+        swTimer = setInterval(renderStopwatch, 50);
+        renderStopwatch();
+      });
+
+      $("#swPause").addEventListener("click", () => {
+        if (!swRunning) return;
+        swBase = currentStopwatchMs();
+        swRunning = false;
+        clearInterval(swTimer);
+        renderStopwatch();
+      });
+
+      $("#swReset").addEventListener("click", () => {
+        swBase = 0;
+        swStartedAt = Date.now();
+        renderStopwatch();
+      });
+
+      let timerDuration = 25 * 60 * 1000;
+      let timerRemaining = timerDuration;
+      let timerRunning = false;
+      let timerEndAt = 0;
+      let timerInterval = null;
+
+      function renderTimer() {
+        $("#timerDisplay").textContent = formatClockMs(timerRemaining, false);
+      }
+
+      function setTimerFromInput() {
+        const minutes = Math.max(1, Math.min(999, Number($("#timerMinutes").value) || 25));
+        timerDuration = minutes * 60 * 1000;
+        timerRemaining = timerDuration;
+        $("#timerStatus").textContent = `Timer set for ${minutes} minute${minutes === 1 ? "" : "s"}.`;
+        renderTimer();
+      }
+
+      function tickTimer() {
+        timerRemaining = Math.max(0, timerEndAt - Date.now());
+        renderTimer();
+
+        if (timerRemaining <= 0) {
+          clearInterval(timerInterval);
+          timerRunning = false;
+          $("#timerStatus").textContent = "Finished — well done.";
+          playChime();
+        }
+      }
+
+      $("#timerSet").addEventListener("click", setTimerFromInput);
+
+      $("#timerStart").addEventListener("click", () => {
+        if (timerRunning) return;
+        if (timerRemaining <= 0) setTimerFromInput();
+
+        timerRunning = true;
+        timerEndAt = Date.now() + timerRemaining;
+        timerInterval = setInterval(tickTimer, 200);
+        $("#timerStatus").textContent = "Running...";
+        tickTimer();
+      });
+
+      $("#timerPause").addEventListener("click", () => {
+        if (!timerRunning) return;
+        timerRemaining = Math.max(0, timerEndAt - Date.now());
+        timerRunning = false;
+        clearInterval(timerInterval);
+        $("#timerStatus").textContent = "Paused.";
+        renderTimer();
+      });
+
+      $("#timerReset").addEventListener("click", () => {
+        timerRunning = false;
+        clearInterval(timerInterval);
+        timerRemaining = timerDuration;
+        $("#timerStatus").textContent = "Ready.";
+        renderTimer();
+      });
+
+      function playChime() {
+        try {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          const ctx = new AudioContext();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+
+          osc.type = "sine";
+          osc.frequency.value = 880;
+          gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.75);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.78);
+        } catch {
+          // Audio is optional.
+        }
+      }
+
+      function weatherInfo(code) {
+        const c = Number(code);
+
+        if (c === 0) return { icon: "☀️", label: "Clear sky" };
+        if ([1, 2].includes(c)) return { icon: "🌤️", label: "Mainly clear" };
+        if (c === 3) return { icon: "☁️", label: "Cloudy" };
+        if ([45, 48].includes(c)) return { icon: "🌫️", label: "Fog" };
+        if ([51, 53, 55, 56, 57].includes(c)) return { icon: "🌦️", label: "Drizzle" };
+        if ([61, 63, 65, 66, 67].includes(c)) return { icon: "🌧️", label: "Rain" };
+        if ([71, 73, 75, 77].includes(c)) return { icon: "❄️", label: "Snow" };
+        if ([80, 81, 82].includes(c)) return { icon: "🌧️", label: "Rain showers" };
+        if ([95, 96, 99].includes(c)) return { icon: "⛈️", label: "Thunderstorm" };
+
+        return { icon: "🌡️", label: "Weather" };
+      }
+
+      let lastWeatherData = null;
+      let lastWeatherLabel = "Your location";
+
+      async function fetchWeather(lat, lon, label) {
+        lastWeatherLabel = label;
+
+        $("#weatherLabel").textContent = "Loading weather...";
+        $("#weatherLabel2").textContent = "Loading weather...";
+
+        const url =
+          `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
+          `&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m` +
+          `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max` +
+          `&timezone=auto`;
+
+        try {
+          const response = await fetch(url);
+          if (!response.ok) throw new Error("Weather request failed.");
+
+          lastWeatherData = await response.json();
+          renderWeather();
+        } catch (error) {
+          console.warn(error);
+          $("#weatherLabel").textContent = "Weather unavailable.";
+          $("#weatherLabel2").textContent = "Weather unavailable.";
+          $("#weatherMeta").textContent = "Check internet or location permission.";
+          $("#weatherDetails").innerHTML = `<div class="empty">Could not load forecast.</div>`;
+        }
+      }
+
+      function initWeather() {
+        const fallback = () => fetchWeather(28.6139, 77.2090, "New Delhi fallback");
+
+        if (!navigator.geolocation) {
+          fallback();
+          return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            fetchWeather(
+              position.coords.latitude,
+              position.coords.longitude,
+              "Your location"
+            );
+          },
+          fallback,
+          {
+            enableHighAccuracy: false,
+            timeout: 9000,
+            maximumAge: 10 * 60 * 1000
+          }
+        );
+      }
+
+      function renderWeather() {
+        if (!lastWeatherData?.current) return;
+
+        const current = lastWeatherData.current;
+        const info = weatherInfo(current.weather_code);
+        const temp = Math.round(current.temperature_2m);
+
+        $("#weatherIcon").textContent = info.icon;
+        $("#weatherIcon2").textContent = info.icon;
+        $("#weatherTemp").textContent = `${temp}°`;
+        $("#weatherTemp2").textContent = `${temp}°`;
+        $("#weatherLabel").textContent = `${info.label} • ${lastWeatherLabel}`;
+        $("#weatherLabel2").textContent = `${info.label} • ${lastWeatherLabel}`;
+
+        $("#weatherMeta").textContent =
+          `Feels ${Math.round(current.apparent_temperature)}° • ` +
+          `Humidity ${current.relative_humidity_2m}% • ` +
+          `Wind ${Math.round(current.wind_speed_10m)} km/h`;
+
+        $("#weatherUpdated").textContent =
+          `Updated ${new Date(current.time).toLocaleString()} • ` +
+          `Feels ${Math.round(current.apparent_temperature)}° • ` +
+          `Humidity ${current.relative_humidity_2m}%`;
+
+        const daily = lastWeatherData.daily;
+        const stripItems = daily.time.slice(0, 5).map((time, index) => {
+          const date = new Date(time);
+          const dayInfo = weatherInfo(daily.weather_code[index]);
+
+          return `
+            <div class="forecast-pill">
+              <strong>${weekday(date)}</strong>
+              <span>${dayInfo.icon}</span>
+              <small>${Math.round(daily.temperature_2m_min[index])}° / ${Math.round(daily.temperature_2m_max[index])}°</small>
+            </div>
+          `;
+        }).join("");
+
+        $("#forecastStrip").innerHTML = stripItems;
+
+        $("#weatherDetails").innerHTML = daily.time.slice(0, 7).map((time, index) => {
+          const date = new Date(time);
+          const dayInfo = weatherInfo(daily.weather_code[index]);
+          const rain = daily.precipitation_probability_max?.[index];
+
+          return `
+            <div class="forecast-detail-card">
+              <strong>${date.toLocaleDateString(undefined, {
+                weekday: "long",
+                month: "short",
+                day: "numeric"
+              })}</strong>
+              <span class="weather-emoji">${dayInfo.icon}</span>
+              <small>
+                ${dayInfo.label}<br>
+                Min ${Math.round(daily.temperature_2m_min[index])}° •
+                Max ${Math.round(daily.temperature_2m_max[index])}°<br>
+                Rain chance ${rain ?? 0}%
+              </small>
+            </div>
+          `;
+        }).join("");
+      }
+
+      document.addEventListener("pointerdown", (event) => {
+        const target = event.target.closest(".glass-btn, .nav-btn, .status-box, .calendar-day, .mini-btn");
+        if (!target || target.disabled) return;
+
+        const rect = target.getBoundingClientRect();
+        const ripple = document.createElement("span");
+        const size = Math.max(rect.width, rect.height) * 1.3;
+
+        ripple.className = "ripple";
+        ripple.style.width = `${size}px`;
+        ripple.style.height = `${size}px`;
+        ripple.style.left = `${event.clientX - rect.left}px`;
+        ripple.style.top = `${event.clientY - rect.top}px`;
+
+        target.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 720);
+      });
+
+      const splash = $("#splash");
+      let splashClosed = false;
+
+      function closeSplash() {
+        if (splashClosed) return;
+        splashClosed = true;
+        splash.classList.add("hide");
+        setTimeout(() => splash.remove(), 850);
+      }
+
+      $("#splashSkip").addEventListener("click", closeSplash);
+      setTimeout(closeSplash, 2700);
+
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      renderStopwatch();
+      renderTimer();
+      renderAll();
+      initWeather();
+    })();
+  </script>
+</body>
+</html>
